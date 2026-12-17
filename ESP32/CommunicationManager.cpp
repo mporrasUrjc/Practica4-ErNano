@@ -1,5 +1,5 @@
 #include "CommunicationManager.h"
-#include "credenciales/Credentials.h"
+#include "Credentials.h"
 #include <string.h>
 
 #define WIFI_TIMEOUT 15000UL // Timeout de conexion WiFi (15 s)
@@ -15,8 +15,9 @@ void CommunicationManager::beginSerial(unsigned long baudRate) {
   Serial.begin(baudRate); // Consola de depuracion USB
 
   // Buffer amplio (1024 B) para no perder mensajes seguidos mientras se publica por MQTT
-  Serial2.setRxBufferSize(1024);
   Serial2.begin(baudRate, SERIAL_8N1, RXD2, TXD2); // UART hacia Arduino UNO
+  Serial2.setRxBufferSize(1024);
+ 
 
   rxIndex = 0;
   rxOverflow = false;
@@ -95,19 +96,6 @@ bool CommunicationManager::connectToMQTT() {
   return true;
 }
 
-bool CommunicationManager::ensureConnections(ConnectionType type) {
-  if (WiFi.status() != WL_CONNECTED) {
-    if (!connectToWifi(type)) {
-      return false;
-    }
-  }
-  if (!mqtt.connected()) {
-    if (!connectToMQTT()) {
-      return false;
-    }
-  }
-  return true;
-}
 
 void CommunicationManager::sendReady() {
   Serial2.println(F("READY"));
@@ -119,15 +107,6 @@ bool CommunicationManager::publishEvent(const char* message) {
     return false;
   }
   return publisher.publish(message);
-}
-
-void CommunicationManager::keepAlive() {
-  if (mqtt.connected()) {
-    if (!mqtt.ping()) {
-      Serial.println(F("[MQTT] Ping fallido, reconectando..."));
-      mqtt.disconnect();
-    }
-  }
 }
 
 bool CommunicationManager::receiveEvent(char* message, size_t messageSize) {
