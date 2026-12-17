@@ -4,7 +4,8 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <string.h>
-#include "Configuracion.h"
+#include <math.h>
+#include "Configuration.h"
 #include "UARTMessage.h"
 
 // Clase encargada de serializar los eventos a JSON por puerto serie y gestionar el handshake inicial (HELLO / READY) con el ESP32
@@ -14,9 +15,9 @@ class CommunicationManager {
     CommunicationManager() : rxIndex(0) {}
 
     // Abre el puerto serie hardware (conectado al ESP32 cuando el switch S1 esta en "CAM")
-    void begin(unsigned long baudRate) {
-      Serial.begin(baudRate);
+    void begin() {
       rxIndex = 0;
+      rxOverflow = false;
     }
 
     // Construye y envia el JSON terminado en '\n'
@@ -85,36 +86,56 @@ class CommunicationManager {
 
     // Devuelve true cuando recibe "READY\n" del ESP32
     // Lectura no bloqueante caracter a caracter para no detener el planificador de FreeRTOS
-    bool checkReady() {
-      bool listo = false;
-
-      while (Serial.available() > 0 && !listo) {
+  
+    bool receiveMessage(char* message, size_t messageSize) {
+      while (Serial.available() > 0) {
         char c = (char)Serial.read();
 
-        // Ignora retornos de carro ('\r') enviados por println o monitores serie
-        if (c != '\r') {
-          if (c == '\n') {
-            rxBuf[rxIndex] = '\0';                // Termina la cadena estilo C
-            rxIndex = 0;                          // Reinicia el indice para la siguiente linea
-            if (strcmp(rxBuf, "READY") == 0) {
-              listo = true;                       // El ESP32 confirma WiFi + MQTT listos
-            }
-          } else if (rxIndex < sizeof(rxBuf) - 1) {
-            // Acumula el caracter si queda espacio en el buffer
-            rxBuf[rxIndex++] = c;
-          } else {
-            // Si llega ruido o una linea demasiado larga, descarta y reinicia para evitar desbordamiento
-            rxIndex = 0;
-          }
+        if (c == '\r') {
+          continue;
         }
-      }
 
-      return listo;
+        if (c == '\n') {
+          if (rxOverflow) {
+            rxIndex = 0;
+            rxOverflow = false;
+            return false;
+          }
+
+          if (rxIndex == 0) {
+            continue;
+          }
+
+          if (rxIndex >= messageSize) {
+            rxIndex = 0;
+            return false;
+          }
+
+          memcpy(message, rxBuffer, rxIndex);
+          message[rxIndex] = '\0';
+          rxIndex = 0;
+          return true;
+        }
+
+        if (rxOverflow) {
+          continue;
+        }
+
+        if (rxIndex >= sizeof(rxBuffer) - 1) {
+          rxOverflow = true;
+          continue;
+        }
+
+        rxBuffer[rxIndex++] = c;
+      }
+      return false;
     }
+    
 
   private:
-    char rxBuf[16];     // Buffer temporal para comandos entrantes desde el ESP32
-    uint8_t rxIndex;    // Posicion actual de escritura en rxBuf
+    char rxBuffer[UART_BUFFER_SIZE];
+    size_t rxIndex = 0;
+    bool rxOverflow = false;
 };
 
 #endif

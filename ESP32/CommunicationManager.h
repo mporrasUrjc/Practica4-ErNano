@@ -21,11 +21,9 @@ class CommunicationManager {
     void beginSerial(unsigned long baudRate);
     bool connectToWifi(ConnectionType type);
     bool connectToMQTT();
-    bool ensureConnections(ConnectionType type);
     void sendReady();
     bool receiveEvent(char* message, size_t messageSize);
     bool publishEvent(const char* message);
-    void keepAlive();
 
   private:
     // Comunicacion UART con Arduino
