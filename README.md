@@ -103,6 +103,10 @@ Toda la parametrización del robot (pines, umbrales IR, ganancias PD, velocidade
 
 **Compatibilidad de temporizadores y estabilidad eléctrica en AVR:** Los pines PWM de los motores (`D5` y `D6`) utilizan el **`Timer0`** del ATmega328P (el mismo que emplea Arduino para `millis()`), mientras que `Arduino_FreeRTOS` genera su reloj de sistema mediante el ***Watchdog Timer* (WDT)**, garantizando la ausencia de conflictos hardware entre el planificador y la generación de PWM. Asimismo, el brillo del LED RGB se limita explícitamente a `LED_BRIGHTNESS = 25` (sobre 255) para reducir el consumo sobre el carril de alimentación compartido y prevenir caídas de tensión durante los picos de corriente del arranque o el contrafrenado.
 
+### Incidencia de Hardware y Montaje desde Cero
+
+Durante el desarrollo de la práctica se detectó un fallo en la placa Arduino UNO de la unidad inicial que impedía utilizar el robot de forma autónoma sin estar conectado al ordenador. Esta incidencia obligó a sustituir el robot y realizar el montaje completo de una nueva unidad desde cero, lo que permitió comprender con mayor detalle el hardware del sistema, el cableado entre placas, la disposición de sensores y motores y el funcionamiento de la placa de expansión.
+
 ---
 
 ## 4. Calibración de Sensores IR y Procesamiento Analógico
