@@ -3,7 +3,7 @@
 ## Equipo y Datos del Proyecto
 
 - **Asignatura:** Sistemas Empotrados y de Tiempo Real (SETR)
-- **Grado: Ingeniería Robótica Software -- Universidad Rey Juan Carlos (URJC)
+- **Grado:** Ingeniería Robótica Software - Universidad Rey Juan Carlos (URJC)
 - **Equipo:** `ErNano` (ID `15`)
 - **Integrantes:** `Jorge Merás Ordax` · `Marcos Porras Casarrubios`
 - **Topic MQTT:** `/SETR/2026/15/`
