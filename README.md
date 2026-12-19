@@ -229,6 +229,7 @@ Un aspecto clave de `setMotorsSpeed()` es que admite **velocidades negativas** y
 - **Doble confirmación anti-rebotes:** `UltrasonicTask` exige `US_CONFIRMATION_READINGS = 2` lecturas consecutivas $\le 15\text{ cm}$ (`STOP_DISTANCE_CM`) antes de guardar una distancia preliminar y activar `obstacleStopRequested`.
 - **Contrafrenado activo cooperativo y congelación del cronómetro:** Al activarse `obstacleStopRequested`, `LineControlTask` llama a `stopMotorsImmediately()` (`Motors.h`), que aplica un pulso breve e intenso de **contramarcha** (`BRAKE_REVERSE_SPEED = -180` PWM durante `BRAKE_PULSE_TICKS = 3` ticks $\approx 48\text{ ms}$) antes de cortar la alimentación del puente H (`STBY = LOW`). Esta espera se realiza con **`vTaskDelay(BRAKE_PULSE_TICKS)`** en lugar de `delay()` para ceder la CPU cooperativamente a FreeRTOS en vez de bloquear el sistema desde la tarea de mayor prioridad. En ese mismo instante se congela `stopElapsedTimeMs = millis() - state->getStartLapMs()` para no sumar el asentamiento posterior al tiempo de vuelta.
 - **Medición final en reposo (`STOPPING_OBSTACLE`):** Una vez detenidos los motores, `UltrasonicTask` espera `16` ticks (~256 ms, `STOP_SETTLE_TICKS`) para que el robot termine de asentarse. Después realiza 3 mediciones, separadas por intervalos de 48 ms, para evitar que los ecos de una lectura interfieran con la siguiente.
+
 El resultado se calcula mediante la media de las lecturas válidas. Si ninguna de ellas es válida, se conserva la última distancia preliminar obtenida. Cuando termina el proceso, se activa `finalDistanceReady` y `LineControlTask` pasa a `FINISHED_LAP`, enviando los eventos finales de MQTT.
 
 #### Comparativa de la Estrategia de Contrafrenado frente a Alternativas
@@ -271,6 +272,7 @@ Se ha diseñado un **protocolo textual asíncrono orientado a líneas**, donde c
 Debido a que el Arduino UNO arranca en milisegundos mientras el ESP32 necesita varios segundos para autenticarse en `eduroam` (`WPA2_AUTH_PEAP`) y establecer la sesión MQTT, el arranque combina una conexión WiFi robusta con un handshake bidireccional tolerante a reinicios:
 
 1. **Configuración y conexión WiFi:** `CommunicationManager::connectToWifi()` permite utilizar dos tipos de conexión: `EDUROAM` (WPA2-PEAP) y `PERSONAL` (Hotspot/casa). El modo se selecciona mediante la macro `ACTIVE_NETWORK` en `ESP32.ino`.
+
 Antes de conectarse, se limpian las sesiones anteriores mediante `WiFi.disconnect(true)` y se configura el ESP32 en modo estación. También se establece un tiempo máximo de espera de 15 segundos (`WIFI_TIMEOUT`) para evitar que el programa quede esperando indefinidamente si falla la conexión.
 2. **Espera activa en Arduino UNO:** Permanece inmóvil en `WAITING_FOR_COMM` (LED azul) y emite `HELLO\n` cada `1000 ms` (`HELLO_INTERVAL_MS`).
 3. **Confirmación desde ESP32-CAM:** Tras asegurar conexión WiFi y sesión MQTT (`mqtt.connect() == 0`), el ESP32 entra en `loop()` enviando `READY\n` cada `500 ms` (`READY_RETRY_MS`) mientras `lapStarted == false`.
