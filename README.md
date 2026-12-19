@@ -274,13 +274,13 @@ Debido a que el Arduino UNO arranca en milisegundos mientras el ESP32 necesita v
 3. **Confirmación desde ESP32-CAM:** Tras asegurar conexión WiFi y sesión MQTT (`mqtt.connect() == 0`), el ESP32 entra en `loop()` enviando `READY\n` cada `500 ms` (`READY_RETRY_MS`) mientras `lapStarted == false`.
 4. **Inicio sincronizado y tolerancia a reinicios:** Al recibir `READY`, el Arduino fija `startLapMs = millis()`, pasa a `FOLLOW_LINE` y envía inmediatamente `START_LAP` seguido del primer `PING` ($t \approx 0$). Al detectar `"action":"START_LAP"` mediante `strstr()`, el ESP32 marca `lapStarted = true` y detiene el reenvío de `READY`. Si el Arduino se reinicia posteriormente con el ESP32 ya conectado, la recepción de un nuevo `HELLO` restablece `lapStarted = false` en el ESP32 y dispara una respuesta inmediata de `READY`.
 
-### Serialización JSON Sin Memoria Dinámica y Reenvío Transparente (*Passthrough*)
+### Serialización JSON Sin Memoria Dinámica y Reenvío Transparente
 
 En el Arduino UNO, construir cadenas JSON con la clase `String` o con librerías pesadas como `ArduinoJson` consume memoria RAM crítica y fragmenta el *heap*. Por ello, `CommunicationManager::sendEvent()` implementa una **serialización por flujo directo (*streaming*)**:
 
-- Las claves y literales fijos (`"team_name"`, `"id"`, `"action"`, nombres de acciones y campos opcionales) se almacenan en **memoria Flash (PROGMEM)** mediante la macro **`F(...)`**, evitando que ocupen SRAM.
+- Las claves y literales fijos (`"team_name"`, `"id"`, `"action"`, nombres de acciones y campos opcionales) se almacenan en **memoria Flash** mediante la macro **`F(...)`**, evitando que ocupen SRAM.
 - En función de `message.action`, añade únicamente el campo numérico correspondiente (`time`, `distance` o `value` formateado con 2 decimales) y cierra el objeto con `}\n`.
-- En el ESP32-CAM, `ESP32.ino` aplica un **filtro de integridad (`msgBuffer[0] != '{'`)** para descartar ruido de arranque o trazas de error del Arduino y **reenvía la cadena JSON de forma transparente (*passthrough*) sin deserializarla ni volverla a serializar** mediante `Adafruit_MQTT_Publish` al topic `/SETR/2026/15/`. Esto minimiza la latencia en la pasarela y desacopla ambos microcontroladores: añadir o modificar campos de un evento MQTT solo requiere recompilar el Arduino.
+- En el ESP32-CAM, `ESP32.ino` aplica un **filtro de integridad (`msgBuffer[0] != '{'`)** para descartar ruido de arranque o trazas de error del Arduino y **reenvía la cadena JSON de forma transparente sin deserializarla ni volverla a serializar** mediante `Adafruit_MQTT_Publish` al topic `/SETR/2026/15/`. Esto minimiza la latencia en la pasarela y desacopla ambos microcontroladores: añadir o modificar campos de un evento MQTT solo requiere recompilar el Arduino.
 
 ### Catálogo de Mensajes MQTT y Control de Deriva en `PING`
 
