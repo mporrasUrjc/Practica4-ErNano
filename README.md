@@ -1,8 +1,10 @@
 # Práctica 4 — Robot Sigue-Líneas Autónomo con FreeRTOS y Telemetría MQTT
 
+**Grado:** Ingeniería Robótica Software - Universidad Rey Juan Carlos (URJC)
+
 **Asignatura:** Sistemas Empotrados y de Tiempo Real (SETR)
 
-**Grado:** Ingeniería Robótica Software - Universidad Rey Juan Carlos (URJC)
+---
 
 ## Equipo y Datos del Proyecto
 
