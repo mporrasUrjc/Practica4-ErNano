@@ -29,7 +29,7 @@
 
 El objetivo de esta práctica es diseñar e implementar el software empotrado de un robot móvil autónomo basado en una arquitectura dual **Arduino UNO + AI-Thinker ESP32-CAM** capaz de recorrer un circuito siguiendo una línea negra a la máxima velocidad estable posible, detenerse con precisión en el rango de **5 a 8 cm** ante el obstáculo final y publicar en tiempo real toda la telemetría de la vuelta mediante **MQTT**.
 
-Para garantizar el determinismo temporal y optar a la máxima calificación, el firmware de control en el Arduino UNO se ha implementado íntegramente sobre **FreeRTOS**, incorporando además la totalidad de las funcionalidades opcionales del guion:
+Para garantizar el determinismo temporal, el firmware de control en el Arduino UNO se ha implementado íntegramente sobre **FreeRTOS**, incorporando además la totalidad de las funcionalidades opcionales del guion:
 
 - Seguimiento continuo con sensores IR en modo analógico y controlador PD con velocidad adaptativa.
 - Detección filtrada de obstáculos con frenado activo por contramarcha y medición final promediada en reposo.
