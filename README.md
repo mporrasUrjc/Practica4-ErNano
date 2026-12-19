@@ -304,7 +304,7 @@ Los mensajes `PING` se controlan en `CommunicationTask` comparando `elapsedTime 
 
 | Decisión de diseño | Alternativa descartada | Ventaja técnica obtenida |
 | :--- | :--- | :--- |
-| **FreeRTOS con prioridades por criticidad y `xTaskDelayUntil`** | Bucle secuencial `loop()` con `delay()` / `millis()` | Garantiza que el control PD (`prio 4`) y el ultrasonido (`prio 3`) expropien a la telemetría (`prio 2`), mantiene $T_s$ constante para la derivada y permite optar al 10 de nota máxima. |
+| **FreeRTOS con prioridades por criticidad y `xTaskDelayUntil`** | Bucle secuencial `loop()` con `delay()` / `millis()` | Garantiza que el control PD (`prioridad 4`) y el ultrasonido (`prioridad 3`) expropien a la telemetría (`prioridad 2`), mantiene $T_s$ constante para la derivada y permite optar al 10 de nota máxima. |
 | **Propiedad exclusiva de actuadores (*Single-Writer*)** | Permitir a `UltrasonicTask` frenar motores directamente o usar mutex | Elimina condiciones de carrera sobre el puente H sin sobrecarga en RAM ni riesgo de inversión de prioridad. |
 | **Centro de masas analógico saturado + PD adaptativo** | Control digital binario (*bang-bang*) o PID completo | Trayectoria suave sin tirones, mayor velocidad en rectas y reducción en curvas; omitir el término integral (`I`) evita *windup* y retardo de fase en curvas cerradas o al perder la línea. |
 | **Cola FIFO de structs `UARTMessage` (~12 B) con vaciado acotado** | Encolar cadenas JSON completas o vaciar sin límite | Ahorra cientos de bytes de SRAM en el AVR, saca el formateo de texto de `LineControlTask` y acota el WCET en `CommunicationTask`. |
