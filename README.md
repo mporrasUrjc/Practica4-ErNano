@@ -55,7 +55,7 @@ El sistema está formado por dos nodos conectados mediante UART a **9600 bps**. 
    - **LED y comunicaciones:** `LedTask` (prioridad 1, ~64 ms) actualiza el LED RGB (`D4`), mientras `CommunicationTask` (prioridad 2, ~32 ms) gestiona el handshake inicial (`HELLO` / `READY`), vacía `eventQueue` y envía los `PING` cada 4 s serializados en JSON.
 2. **Pasarela IoT (AI-Thinker ESP32-CAM):**
    - **Enlace serie (`Serial2`):** Recibe las tramas terminadas en `\n` desde el Arduino por los pines `GPIO 33` (`RXD2`) y `GPIO 4` (`TXD2`) con un buffer RX ampliado a 1024 B, dejando `Serial` (USB) libre para depuración.
-   - **WiFi y MQTT:** `CommunicationManager` gestiona la conexión a `eduroam` (WPA2-PEAP) o a una red personal, abre sesión con el broker `193.147.79.117:21883`, avisa al Arduino con `READY` y publica en `/SETR/2026/15/` cada trama JSON válida que llega por serie.
+   - **WiFi y MQTT:** `CommunicationManager` gestiona la conexión a `eduroam` (WPA2-PEAP) o a una red personal, abre sesión con el broker `193.147.79.117:21883`, avisa al Arduino con `READY` y publica en `/SETR/2026/15/` los mensajes recibidos por serie que comienzan con `{`.
 
 ### Flujo de datos entre módulos
 
@@ -107,7 +107,7 @@ Toda la configuración del robot (pines, umbrales IR, ganancias del PD, velocida
 | **LED RGB (NeoPixel)** | `D4` (`RGB_LED_PIN`) | 1 LED con `FastLED`, brillo limitado a `25` |
 | **Enlace UART (ESP32)** | UNO `D0/D1` <-> ESP32 `Serial2` (`RXD2: 33`, `TXD2: 4`) | Switch `S1` en `CAM` en ejecución (`UPLOAD` al flashear) |
 
-En el ATmega328P los pines PWM de los motores (`D5` y `D6`) utilizan el **`Timer0`** (el mismo que emplea `millis()`), mientras que `Arduino_FreeRTOS` utiliza el ***Watchdog Timer* (WDT)** para generar su tick, por lo que el planificador no interfiere con las señales PWM. Asimismo, el brillo del LED RGB se limita a `LED_BRIGHTNESS = 25` (sobre 255) para reducir el consumo en el carril de alimentación compartido y prevenir caídas de tensión durante los picos de corriente del arranque o el contrafrenado.
+En el ATmega328P los pines PWM de los motores (`D5` y `D6`) utilizan el **`Timer0`** (el mismo que emplea `millis()`), mientras que `Arduino_FreeRTOS` utiliza el Watchdog Timer (WDT) para generar su tick, por lo que no comparte el temporizador utilizado para generar las señales PWM. Asimismo, el brillo del LED RGB se limita a `LED_BRIGHTNESS = 25` (sobre 255) para reducir el consumo en el carril de alimentación compartido y prevenir caídas de tensión durante los picos de corriente del arranque o el contrafrenado.
 
 ### Incidencia de hardware y montaje desde cero
 
@@ -143,7 +143,7 @@ La bandera `onLine` se activa si cualquiera de los tres sensores supera `600`, s
 
 En el Arduino UNO se emplea `Arduino_FreeRTOS` con **planificación apropiativa por prioridades fijas**. En el ATmega328P la base de tiempos del kernel procede del *Watchdog Timer* (WDT) configurado con `WDTO_15MS`, que establece un periodo nominal de **1 tick $\approx$ 16 ms**, con una frecuencia nominal de unos **62 Hz** según la configuración de la biblioteca. Los periodos de las tareas se expresan como múltiplos de ese tick (`2`, `3` y `4` ticks), asumiendo la pequeña variación propia del oscilador del WDT.
 
-La prioridad `0` queda reservada para la tarea *Idle* (la función `loop()` vacía). Durante `setup()` se comprueba que la cola FIFO (`eventQueue`) se ha creado correctamente (verificando que el identificador devuelto no sea `NULL`) y que las llamadas a `xTaskCreate()` de las cuatro tareas devuelven `pdPASS`. Si alguna de estas reservas de memoria falla, `stopSystem()` deshabilita los motores y bloquea la ejecución. Una vez completada la inicialización, el planificador arranca automáticamente y las tareas reciben el puntero `&state` a la estructura global `SharedState` mediante el parámetro de `xTaskCreate()`.
+La prioridad `0` queda reservada para la tarea *Idle* (la función `loop()` vacía). Durante `setup()` se crea la cola FIFO (`eventQueue`) y se inicializan las cuatro tareas mediante `xTaskCreate()`, pasando a cada una el puntero `&state` de la estructura global `SharedState`. A continuación se comprueba que la cola se ha creado correctamente (verificando que el identificador devuelto no sea `NULL`) y que todas las llamadas a `xTaskCreate()` devuelven `pdPASS`; si alguna de estas reservas de memoria falla, `stopSystem()` deshabilita los motores y bloquea la ejecución. Una vez superadas estas comprobaciones, el planificador arranca automáticamente.
 
 ### Tabla de tareas, prioridades y pilas
 
@@ -152,11 +152,11 @@ La prioridad `0` queda reservada para la tarea *Idle* (la función `loop()` vac�
 | **`LineControlTask`** | **4** (Alta) | `2` ticks (~32 ms) | ~31 Hz | `80` | Lectura IR, control PD, búsqueda de línea y parada final |
 | **`UltrasonicTask`** | **3** (Media-Alta) | `3` ticks (~48 ms) | ~21 Hz | `60` | Detección de obstáculos y medición final en reposo |
 | **`CommunicationTask`** | **2** (Media) | `2` ticks (~32 ms) | ~31 Hz | `190` | Handshake UART, vaciado de `eventQueue` y `PING` cada 4 s |
-| **`LedTask`** | **1** (Baja) | `4` ticks (~64 ms) | ~15,5 Hz | `60` | Indicador visual RGB (azul / verde / rojo) |
+| **`LedTask`** | **1** (Baja) | `4` ticks (~64 ms) | ~16 Hz | `60` | Indicador visual RGB (azul / verde / rojo) |
 
 Aunque `LineControlTask` y `CommunicationTask` comparten periodo (`2` ticks), las prioridades se han asignado por **criticidad física**: control de trayectoria (`4`) y ultrasonido (`3`) pueden expropiar la CPU a las comunicaciones (`2`) y al LED (`1`), dando prioridad al seguimiento de línea frente al envío de `PING`.
 
-Dado que el ATmega328P dispone únicamente de 2048 bytes de SRAM, la pila de cada tarea se ha ajustado a su consumo real: `CommunicationTask` recibe la mayor reserva (`190`) debido a las llamadas a `Serial.print()`, la variable local `UARTMessage` y el buffer de entrada; `LineControlTask` cuenta con `80` para las variables en coma flotante del PD y los contadores; y `UltrasonicTask` y `LedTask`, con una lógica más ligera, operan con `60`.
+Dado que el ATmega328P dispone únicamente de 2048 bytes de SRAM, la pila de cada tarea se ha dimensionado teniendo en cuenta las operaciones que realiza: `CommunicationTask` recibe la mayor reserva (`190`) debido a las llamadas a `Serial.print()`, la variable local `UARTMessage` y el buffer de entrada; `LineControlTask` cuenta con `80` para las variables en coma flotante del PD y los contadores; y `UltrasonicTask` y `LedTask`, con una lógica más ligera, operan con `60`.
 
 ### Periodicidad con `xTaskDelayUntil()` y resincronización
 
