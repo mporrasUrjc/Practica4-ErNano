@@ -1,10 +1,13 @@
 # Práctica 4 — Robot Sigue-Líneas Autónomo con FreeRTOS y Telemetría MQTT
 
+**Asignatura:** Sistemas Empotrados y de Tiempo Real (SETR)
+
+**Grado:** Ingeniería Robótica Software - Universidad Rey Juan Carlos (URJC)
+
 ## Equipo y Datos del Proyecto
 
-- **Asignatura:** Sistemas Empotrados y de Tiempo Real (SETR)
-- **Grado:** Ingeniería Robótica Software - Universidad Rey Juan Carlos (URJC)
-- **Equipo:** `ErNano` (ID `15`)
+- **Equipo:** `ErNano`
+- **ID:** `15`
 - **Integrantes:** `Jorge Merás Ordax` · `Marcos Porras Casarrubios`
 - **Topic MQTT:** `/SETR/2026/15/`
 - **Broker MQTT:** `193.147.79.117:21883`
