@@ -331,7 +331,7 @@ En la tabla siguiente se resumen las decisiones principales de diseño frente a 
 1. **Configurar credenciales del ESP32:** Duplicar `ESP32/CredentialsTemplate.h` como `ESP32/Credentials.h`, rellenar las credenciales de `eduroam` (o WiFi personal) y elegir `ACTIVE_NETWORK` (`EDUROAM` o `PERSONAL`) en `ESP32/ESP32.ino`.
 2. **Flashear el Arduino UNO:** Colocar el switch `S1` de la placa de expansión en **`UPLOAD`** y cargar `Arduino_UNO/Arduino_UNO.ino`.
 3. **Flashear el ESP32-CAM:** Seleccionar la placa `AI Thinker ESP32-CAM` y el puerto `/dev/ttyUSB0`, y cargar `ESP32/ESP32.ino`.
-4. **Modo de ejecución:** Cambiar el switch `S1` a **`CAM`** para conectar la UART entre ambas placas. El LED RGB permanecerá **azul** hasta recibir `READY` del ESP32; entonces pasará a **verde** (o **rojo** si no detecta línea) y comenzará la vuelta.
+4. **Modo de ejecución:** Cambiar el switch `S1` a **`CAM`** para conectar la UART entre ambas placas. El LED RGB permanecerá **azul** hasta recibir `READY` del ESP32, después pasará a **verde** (o **rojo** si no detecta línea) y comenzará la vuelta.
 
 ### Monitorización MQTT en tiempo real
 
