@@ -156,7 +156,7 @@ La prioridad `0` queda reservada para la tarea *Idle* (la función `loop()` vac�
 
 Aunque `LineControlTask` y `CommunicationTask` comparten periodo (`2` ticks), las prioridades se han asignado por **criticidad física**: control de trayectoria (`4`) y ultrasonido (`3`) pueden expropiar la CPU a las comunicaciones (`2`) y al LED (`1`), dando prioridad al seguimiento de línea frente al envío de `PING`.
 
-Dado que el ATmega328P dispone únicamente de 2048 bytes de SRAM, la pila de cada tarea se ha dimensionado teniendo en cuenta las operaciones que realiza: `CommunicationTask` recibe la mayor reserva (`190`) debido a las llamadas a `Serial.print()`, la variable local `UARTMessage` y el buffer de entrada; `LineControlTask` cuenta con `80` para las variables en coma flotante del PD y los contadores; y `UltrasonicTask` y `LedTask`, con una lógica más ligera, operan con `60`.
+Dado que el ATmega328P dispone únicamente de 2048 bytes de SRAM, la pila de cada tarea se ha dimensionado teniendo en cuenta las operaciones que realiza: `CommunicationTask` recibe la mayor reserva (`190`) debido a las llamadas a `Serial.print()`, la variable local `UARTMessage` y el buffer de entrada, `LineControlTask` cuenta con `80` para las variables en coma flotante del PD y los contadores y `UltrasonicTask` y `LedTask`, con una lógica más ligera, operan con `60`.
 
 ### Periodicidad con `xTaskDelayUntil()` y resincronización
 
