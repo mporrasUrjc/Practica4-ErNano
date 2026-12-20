@@ -270,7 +270,7 @@ La comunicación entre el Arduino UNO (`D0/D1`) y `Serial2` del ESP32-CAM (`RXD2
 Los buffers de recepción se dimensionan de forma asimétrica según el tráfico real de cada microcontrolador:
 
 - **Arduino UNO (`UART_BUFFER_SIZE = 8 B`):** Solo recibe comandos cortos (`READY\n`), por lo que un buffer mínimo ahorra SRAM.
-- **ESP32-CAM (`rxBuffer[256]` + `Serial2.setRxBufferSize(1024)`):** Recibe ráfagas de JSON (como los tres mensajes de fin de vuelta) mientras atiende WiFi/TCP; ampliar el buffer RX hardware a 1024 B reduce el riesgo de perder datos cuando una publicación MQTT introduce retrasos en el procesamiento de las tramas recibidas.
+- **ESP32-CAM (`rxBuffer[256]` + `Serial2.setRxBufferSize(1024)`):** Recibe ráfagas de JSON (como los tres mensajes de fin de vuelta) mientras atiende WiFi/TCP. Destacar que ampliar el buffer RX hardware a 1024 B reduce el riesgo de perder datos cuando una publicación MQTT introduce retrasos en el procesamiento de las tramas recibidas.
 
 ### Protocolo por líneas, handshake `HELLO`/`READY` y serialización JSON
 
