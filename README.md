@@ -347,7 +347,7 @@ mosquitto_sub -v -h 193.147.79.117 -p 21883 -t /SETR/2026/15/
 
 | Prueba | Tiempo de vuelta (`END_LAP`) | Distancia final (`OBSTACLE_DETECTED`) | Línea visible (`VISIBLE_LINE`) | Recuperación de línea |
 | :--- | :---: | :---: | :---: | :---: |
-| Test normal | `XX.XXX s` | `X cm` | `XX.XX %` | Sí / No |
+| Test normal | `11.832 s` | `7 cm` | `96.50 %` | Sí |
 | Test rápido | `XX.XXX s` | `X cm` | `XX.XX %` | Sí / No |
 
 ### Vídeos y capturas
@@ -356,6 +356,5 @@ mosquitto_sub -v -h 193.147.79.117 -p 21883 -t /SETR/2026/15/
 - **Vídeo 2 - Vuelta completa modo rápido:** `[Añadir enlace al vídeo]`
 - **Captura de telemetría (`mosquitto_sub`):**
 
-```markdown
-![Telemetria MQTT](docs/captura_mqtt.png)
-```
+<img width="1920" height="977" alt="Captura desde 2026-12-21 16-17-38" src="https://github.com/user-attachments/assets/d62b017b-bc3c-4cee-a33d-d390242558c7" />
+
